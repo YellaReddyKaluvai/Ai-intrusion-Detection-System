@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Network Threat Detector</title>
+    <style>
+        body {
+            background: #0f0f1e;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #10b981;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .threat {
+            background: rgba(236, 72, 153, 0.2);
+            border: 3px solid #ec4899;
+        }
+
+        .warning {
+            background: rgba(251, 191, 36, 0.2);
+            border: 3px solid #fbbf24;
+        }
+
+        .safe {
+            background: rgba(16, 185, 129, 0.2);
+            border: 3px solid #10b981;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-value {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎯 Network Threat Detector - Test Page</h1>
+        <p style="margin-bottom: 30px;">Enter values to test the threat detection logic:</p>
+
+        <label>Number of Users Entering Network:</label>
+        <input type="number" id="userCount" placeholder="e.g., 150" min="0">
+
+        <label>Maximum User Limit:</label>
+        <input type="number" id="userLimit" placeholder="e.g., 100" min="1">
+
+        <button onclick="checkThreat()">🔍 Detect Threat</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function checkThreat() {
+            const userCount = parseInt(document.getElementById('userCount').value);
+            const userLimit = parseInt(document.getElementById('userLimit').value);
+            const resultDiv = document.getElementById('result');
+
+            if (isNaN(userCount) || isNaN(userLimit)) {
+                resultDiv.className = 'result warning';
+                resultDiv.innerHTML = `
+                    <div style="font-size: 48px;">⚠️</div>
+                    <h2>Invalid Input</h2>
+                    <p>Please enter valid numbers for both fields.</p>
+                `;
+                return;
+            }
+
+            if (userLimit <= 0) {
+                resultDiv.className = 'result warning';
+                resultDiv.innerHTML = `
+                    <div style="font-size: 48px;">⚠️</div>
+                    <h2>Invalid Limit</h2>
+                    <p>User limit must be greater than 0.</p>
+                `;
+                return;
+            }
+
+            const percentage = ((userCount / userLimit) * 100).toFixed(1);
+            const isThreat = userCount > userLimit;
+            const isWarning = !isThreat && userCount > (userLimit * 0.8);
+
+            if (isThreat) {
+                resultDiv.className = 'result threat';
+                resultDiv.innerHTML = `
+                    <div style="font-size: 64px;">🚨</div>
+                    <h2 style="color: #ec4899;">THREAT DETECTED!</h2>
+                    <p>Network capacity exceeded - Potential security risk</p>
+                    <div class="stats">
+                        <div>
+                            <div class="stat-value" style="color: #ec4899;">${userCount}</div>
+                            <div>Users Attempting</div>
+                        </div>
+                        <div>
+                            <div class="stat-value" style="color: #f97316;">${userLimit}</div>
+                            <div>Maximum Limit</div>
+                        </div>
+                        <div>
+                            <div class="stat-value" style="color: #ec4899;">${percentage}%</div>
+                            <div>Capacity</div>
+                        </div>
+                    </div>
+                    <p style="background: rgba(236, 72, 153, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid #ec4899;">
+                        <strong>⚠️ Recommendation:</strong> ${userCount - userLimit} excess users detected. 
+                        Immediate action required!
+                    </p>
+                `;
+            } else if (isWarning) {
+                resultDiv.className = 'result warning';
+                resultDiv.innerHTML = `
+                    <div style="font-size: 64px;">⚠️</div>
+                    <h2 style="color: #fbbf24;">WARNING: Approaching Limit</h2>
+                    <p>Network capacity at ${percentage}% - Monitor closely</p>
+                    <div class="stats">
+                        <div>
+                            <div class="stat-value" style="color: #fbbf24;">${userCount}</div>
+                            <div>Current Users</div>
+                        </div>
+                        <div>
+                            <div class="stat-value" style="color: #06b6d4;">${userLimit}</div>
+                            <div>Maximum Limit</div>
+                        </div>
+                        <div>
+                            <div class="stat-value" style="color: #fbbf24;">${percentage}%</div>
+                            <div>Capacity</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                resultDiv.className = 'result safe';
+                resultDiv.innerHTML = `
+                    <div style="font-size: 64px;">✅</div>
+                    <h2 style="color: #10b981;">SAFE - No Threat Detected</h2>
+                    <p>Network capacity within acceptable limits</p>
+                    <div class="stats">
+                        <div>
+                            <div class="stat-value" style="color: #10b981;">${userCount}</div>
+                            <div>Current Users</div>
+                        </div>
+                        <div>
+                            <div class="stat-value" style="color: #06b6d4;">${userLimit}</div>
+                            <div>Maximum Limit</div>
+                        </div>
+                        <div>
+                            <div class="stat-value" style="color: #10b981;">${percentage}%</div>
+                            <div>Capacity</div>
+                        </div>
+                    </div>
+                    <p style="background: rgba(16, 185, 129, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid #10b981;">
+                        <strong>✓ Status:</strong> Network operating within normal parameters. 
+                        ${userLimit - userCount} additional users can be accommodated.
+                    </p>
+                `;
+            }
+        }
+    </script>
+</body>
+
+</html>

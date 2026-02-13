@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSA Encryption (New) | AI IDS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+    <style>
+        /* Specific overrides for this page */
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #60a5fa, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+
+        textarea {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-family: monospace;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #3b82f6, #8b5cf6);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-success {
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-accent {
+            background: #334155;
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .key-display {
+            background: #020617;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.875rem;
+            word-break: break-all;
+            color: #22d3ee;
+            border: 1px dashed #334155;
+        }
+
+        #status-msg {
+            text-align: center;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            display: none;
+        }
+
+        .success-msg {
+            background: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+            border: 1px solid #059669;
+        }
+
+        .error-msg {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid #7f1d1d;
+        }
+
+        .nav-link {
+            margin-bottom: 20px;
+            display: inline-block;
+            color: #94a3b8;
+            text-decoration: none;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="/dashboard.html" class="nav-link">← Back to Dashboard</a>
+
+        <div class="header">
+            <h1>RSA Encryption Suite</h1>
+            <p>Secure Asymmetric Encryption System</p>
+        </div>
+
+        <!-- Key Generation Section -->
+        <div class="card">
+            <h2 class="label" style="font-size: 1.25rem; color: #fff;">1. Key Management</h2>
+            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1.5rem;">Generate a pair of keys. Share the
+                Public Key, keep the Private Key secret.</p>
+
+            <button id="genKeyBtn" class="btn btn-success">Generate New Key Pair</button>
+            <div id="genStatus" class="status-text"></div>
+
+            <div class="form-group" style="margin-top: 1.5rem;">
+                <label class="label">Public Key (Shareable)</label>
+                <div id="publicKeyDisplay" class="key-display">Not generated yet...</div>
+            </div>
+
+            <div class="form-group">
+                <label class="label">Private Key (SECRET)</label>
+                <div id="privateKeyDisplay" class="key-display" style="color: #f472b6;">Not generated yet...</div>
+            </div>
+        </div>
+
+        <!-- Encryption/Decryption Section -->
+        <div class="card">
+            <h2 class="label" style="font-size: 1.25rem; color: #fff;">2. Message Operations</h2>
+
+            <div class="form-group">
+                <label class="label">Input Text</label>
+                <textarea id="inputText" placeholder="Enter text to encrypt..."></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <button id="encryptBtn" class="btn btn-primary" disabled>🔒 Encrypt</button>
+                <button id="decryptBtn" class="btn btn-accent" disabled>🔓 Decrypt</button>
+            </div>
+
+            <div class="form-group">
+                <label class="label">Result Output</label>
+                <div id="outputDisplay" class="key-display" style="min-height: 60px; color: #fbbf24;">Result will appear
+                    here...</div>
+            </div>
+        </div>
+
+        <div id="globalStatus" id="status-msg"></div>
+    </div>
+
+    <script>
+        // --- State ---
+        const API_URL = '/api';
+        let token = localStorage.getItem('token');
+        let keys = {
+            public: null,
+            private: null
+        };
+
+        // --- Helpers ---
+        function arrayBufferToBase64(buffer) {
+            let binary = '';
+            const bytes = new Uint8Array(buffer);
+            const len = bytes.byteLength;
+            for (let i = 0; i < len; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return window.btoa(binary);
+        }
+
+        function formatPEM(b64, type) {
+            const header = `-----BEGIN ${type} KEY-----`;
+            const footer = `-----END ${type} KEY-----`;
+            let body = '';
+            for (let i = 0; i < b64.length; i += 64) {
+                body += b64.slice(i, i + 64) + '\n';
+            }
+            return `${header}\n${body}${footer}`;
+        }
+
+        async function generateLocalKeys() {
+            try {
+                const keyPair = await window.crypto.subtle.generateKey(
+                    {
+                        name: "RSA-OAEP",
+                        modulusLength: 2048,
+                        publicExponent: new Uint8Array([1, 0, 1]),
+                        hash: "SHA-256"
+                    },
+                    true,
+                    ["encrypt", "decrypt"]
+                );
+
+                const pubExport = await window.crypto.subtle.exportKey("spki", keyPair.publicKey);
+                const privExport = await window.crypto.subtle.exportKey("pkcs8", keyPair.privateKey);
+
+                return {
+                    publicKey: formatPEM(arrayBufferToBase64(pubExport), 'PUBLIC'),
+                    privateKey: formatPEM(arrayBufferToBase64(privExport), 'PRIVATE')
+                };
+            } catch (e) {
+                console.error('Local Gen Error:', e);
+                throw e;
+            }
+        }
+
+        function showStatus(msg, type = 'info') {
+            const el = document.createElement('div');
+            el.style.position = 'fixed';
+            el.style.top = '20px';
+            el.style.right = '20px';
+            el.style.padding = '1rem 2rem';
+            el.style.borderRadius = '0.5rem';
+            el.style.zIndex = '9999';
+            el.style.fontWeight = '600';
+            el.style.animation = 'slideIn 0.3s ease-out';
+
+            if (type === 'success') {
+                el.style.background = '#065f46';
+                el.style.color = '#34d399';
+                el.style.border = '1px solid #059669';
+            } else if (type === 'error') {
+                el.style.background = '#7f1d1d';
+                el.style.color = '#f87171';
+                el.style.border = '1px solid #991b1b';
+            } else {
+                el.style.background = '#1e293b';
+                el.style.color = '#e2e8f0';
+            }
+
+            el.textContent = msg;
+            document.body.appendChild(el);
+
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        async function apiCall(endpoint, body) {
+            if (!token) {
+                showStatus('Authentication Error: Please login again', 'error');
+                setTimeout(() => window.location.href = '/login.html', 2000);
+                return null;
+            }
+            try {
+                const res = await fetch(`${API_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.message || `Server Error: ${res.status}`);
+                return data;
+            } catch (err) {
+                console.error('API Error:', err);
+                throw err;
+            }
+        }
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('RSA Module Initialized');
+
+            // Select elements safely inside the DOMContentLoaded scope
+            const els = {
+                genBtn: document.getElementById('genKeyBtn'),
+                pubDisplay: document.getElementById('publicKeyDisplay'),
+                privDisplay: document.getElementById('privateKeyDisplay'),
+                input: document.getElementById('inputText'),
+                encBtn: document.getElementById('encryptBtn'),
+                decBtn: document.getElementById('decryptBtn'),
+                output: document.getElementById('outputDisplay'),
+                status: document.getElementById('globalStatus')
+            };
+
+            if (!token) {
+                showStatus('Warning: You are not logged in.', 'error');
+            }
+
+            // 1. Generate Keys (Hybrid Approach)
+            els.genBtn.addEventListener('click', async () => {
+                // FORCE ALERT DEBUGGING
+                // alert('Button Clicked! Starting Process...');
+
+                els.genBtn.disabled = true;
+                els.genBtn.innerHTML = '⏳ Processing...';
+                let success = false;
+
+                try {
+                    // Strategy A: Server
+                    console.log('Attempting Server Generation...');
+                    const data = await apiCall('/crypto/rsa/generate-keys', {});
+
+                    if (data && data.publicKey) {
+                        keys.public = data.publicKey;
+                        keys.private = data.privateKey;
+                        showStatus('Keys Generated via Server!', 'success');
+                        success = true;
+                    }
+                } catch (serverErr) {
+                    console.warn('Server Failure:', serverErr);
+                    showStatus('Server busy, switching to Offline Mode...', 'warning');
+
+                    // Strategy B: Local Fallback
+                    try {
+                        const localKeys = await generateLocalKeys();
+                        keys.public = localKeys.publicKey;
+                        keys.private = localKeys.privateKey;
+                        // alert('Keys Generated locally!');
+                        showStatus('Keys Generated Locally (Offline Mode)!', 'success');
+                        success = true;
+                    } catch (localErr) {
+                        alert('CRITICAL FAILURE: ' + localErr.message);
+                        showStatus('Error: ' + localErr.message, 'error');
+                    }
+                }
+
+                if (success) {
+                    els.pubDisplay.textContent = keys.public;
+                    els.privDisplay.textContent = keys.private;
+                    els.encBtn.disabled = false;
+                    els.decBtn.disabled = false;
+                }
+
+                els.genBtn.disabled = false;
+                els.genBtn.innerHTML = 'Generate New Key Pair';
+            });
+
+            // 2. Encrypt
+            els.encBtn.addEventListener('click', async () => {
+                const text = els.input.value.trim();
+                els.encBtn.disabled = true;
+                els.encBtn.innerHTML = 'Encrypting...';
+
+                try {
+                    if (!text) throw new Error('Please enter text to encrypt');
+                    if (!keys.public) throw new Error('Please generate keys first');
+
+                    const data = await apiCall('/crypto/rsa/encrypt', {
+                        plaintext: text,
+                        publicKey: keys.public
+                    });
+
+                    if (data) {
+                        els.output.textContent = data.encrypted;
+                        els.output.style.color = '#fbbf24';
+                        showStatus('Encrypted Successfully', 'success');
+                    }
+                } catch (e) {
+                    showStatus('Encryption Failed: ' + e.message, 'error');
+                    alert('Encryption Error: ' + e.message);
+                }
+
+                els.encBtn.disabled = false;
+                els.encBtn.innerHTML = '🔒 Encrypt';
+            });
+
+            // 3. Decrypt
+            els.decBtn.addEventListener('click', async () => {
+                const text = els.output.textContent.trim();
+                els.decBtn.disabled = true;
+                els.decBtn.innerHTML = 'Decrypting...';
+
+                try {
+                    if (!text || text.includes('Result will')) throw new Error('No encrypted content found');
+                    if (!keys.private) throw new Error('Please generate keys first');
+
+                    const data = await apiCall('/crypto/rsa/decrypt', {
+                        encrypted: text,
+                        privateKey: keys.private
+                    });
+
+                    if (data) {
+                        els.output.textContent = data.decrypted;
+                        els.output.style.color = '#34d399';
+                        showStatus('Decrypted Successfully', 'success');
+                    }
+                } catch (e) {
+                    showStatus('Decryption Failed: ' + e.message, 'error');
+                    alert('Decryption Error: ' + e.message);
+                }
+
+                els.decBtn.disabled = false;
+                els.decBtn.innerHTML = '🔓 Decrypt';
+            });
+        });
+
+        // Add CSS Animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+
+</html>

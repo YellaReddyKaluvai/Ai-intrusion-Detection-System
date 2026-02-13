@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Monitor - AI Intrusion Detection</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .monitor-container {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .metric-card.critical {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        .metric-header {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .metric-value {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .metric-limit {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .config-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .config-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .config-item:last-child {
+            border-bottom: none;
+        }
+
+        .config-input {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            width: 120px;
+        }
+
+        .btn-update {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-update:hover {
+            opacity: 0.9;
+        }
+
+        .alert-banner {
+            background: #fee140;
+            color: #333;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-banner.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-indicator.normal {
+            background: #10b981;
+        }
+
+        .status-indicator.warning {
+            background: #f59e0b;
+        }
+
+        .status-indicator.critical {
+            background: #ef4444;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="monitor-container">
+        <div class="header-section">
+            <div>
+                <h1>🛡️ Real-Time Network Monitor</h1>
+                <p>AI-Powered Threat Detection & Analytics</p>
+            </div>
+            <button class="btn-update" onclick="window.location.href='dashboard.html'">← Back to Dashboard</button>
+        </div>
+
+        <div id="alertBanner" class="alert-banner"></div>
+
+        <!-- Real-Time Metrics -->
+        <div class="metrics-grid">
+            <div id="activeUsersCard" class="metric-card">
+                <div class="metric-header">
+                    <span class="status-indicator normal" id="usersStatus"></span>
+                    Active Users
+                </div>
+                <div class="metric-value" id="activeUsersValue">0</div>
+                <div class="metric-limit">Limit: <span id="activeUsersLimit">100</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="activeUsersProgress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="loginAttemptsCard" class="metric-card">
+                <div class="metric-header">
+                    <span class="status-indicator normal" id="loginStatus"></span>
+                    Login Attempts/Min
+                </div>
+                <div class="metric-value" id="loginAttemptsValue">0</div>
+                <div class="metric-limit">Limit: <span id="loginAttemptsLimit">10</span>/min</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="loginAttemptsProgress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="failedLoginsCard" class="metric-card">
+                <div class="metric-header">
+                    <span class="status-indicator normal" id="failedStatus"></span>
+                    Failed Logins/Min
+                </div>
+                <div class="metric-value" id="failedLoginsValue">0</div>
+                <div class="metric-limit">Limit: <span id="failedLoginsLimit">5</span>/min</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="failedLoginsProgress" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Panel -->
+        <div class="config-section">
+            <h2>🔧 Network Configuration</h2>
+            <p style="color: #666; margin-bottom: 20px;">Configure monitoring thresholds (Admin only)</p>
+
+            <div class="config-item">
+                <div>
+                    <strong>Max Concurrent Users</strong>
+                    <p style="color: #666; margin: 5px 0 0 0; font-size: 14px;">Maximum users allowed in the network</p>
+                </div>
+                <input type="number" id="maxUsersInput" class="config-input" value="100" min="1">
+            </div>
+
+            <div class="config-item">
+                <div>
+                    <strong>Max Login Attempts (per minute)</strong>
+                    <p style="color: #666; margin: 5px 0 0 0; font-size: 14px;">Maximum login attempts per minute</p>
+                </div>
+                <input type="number" id="maxLoginInput" class="config-input" value="10" min="1">
+            </div>
+
+            <div class="config-item">
+                <div>
+                    <strong>Max Failed Logins (per minute)</strong>
+                    <p style="color: #666; margin: 5px 0 0 0; font-size: 14px;">Trigger brute force alert</p>
+                </div>
+                <input type="number" id="maxFailedInput" class="config-input" value="5" min="1">
+            </div>
+
+            <div style="margin-top: 20px; text-align: right;">
+                <button class="btn-update" onclick="saveConfiguration()">💾 Save Configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/intrusion/network';
+        let refreshInterval;
+
+        // Load configuration and start monitoring
+        async function init() {
+            await loadConfiguration();
+            await refreshStatus();
+
+            // Refresh every 3 seconds
+            refreshInterval = setInterval(refreshStatus, 3000);
+        }
+
+        async function loadConfiguration() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_BASE}/config`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const config = data.config;
+
+                    document.getElementById('maxUsersInput').value = config.max_concurrent_users?.value || 100;
+                    document.getElementById('maxLoginInput').value = config.max_login_attempts_per_min?.value || 10;
+                    document.getElementById('maxFailedInput').value = config.max_failed_logins_per_min?.value || 5;
+                }
+            } catch (error) {
+                console.error('Failed to load configuration:', error);
+            }
+        }
+
+        async function refreshStatus() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_BASE}/status`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    updateMetrics(data.status);
+                }
+            } catch (error) {
+                console.error('Failed to refresh status:', error);
+            }
+        }
+
+        function updateMetrics(status) {
+            // Active Users
+            updateMetric('activeUsers', status.active_users);
+
+            // Login Attempts
+            updateMetric('loginAttempts', status.login_attempts);
+
+            // Failed Logins
+            updateMetric('failedLogins', status.failed_logins);
+
+            // Show alert if any threshold exceeded
+            showAlertIfNeeded(status);
+        }
+
+        function updateMetric(prefix, metric) {
+            document.getElementById(`${prefix}Value`).textContent = metric.current;
+            document.getElementById(`${prefix}Limit`).textContent = metric.limit;
+            document.getElementById(`${prefix}Progress`).style.width = `${Math.min(metric.percentage, 100)}%`;
+
+            const card = document.getElementById(`${prefix}Card`);
+            const status = document.getElementById(`${prefix === 'activeUsers' ? 'users' : prefix === 'loginAttempts' ? 'login' : 'failed'}Status`);
+
+            card.className = 'metric-card';
+            status.className = 'status-indicator';
+
+            if (metric.status === 'critical') {
+                card.classList.add('critical');
+                status.classList.add('critical');
+            } else if (metric.status === 'warning') {
+                card.classList.add('warning');
+                status.classList.add('warning');
+            } else {
+                status.classList.add('normal');
+            }
+        }
+
+        function showAlertIfNeeded(status) {
+            const alerts = [];
+
+            if (status.active_users.status === 'critical') {
+                alerts.push(`⚠️ Active users (${status.active_users.current}) exceeded limit (${status.active_users.limit})`);
+            }
+            if (status.failed_logins.status === 'critical') {
+                alerts.push(`🚨 Possible brute force attack detected - ${status.failed_logins.current} failed logins in last minute`);
+            }
+            if (status.login_attempts.status === 'critical') {
+                alerts.push(`⚠️ High login activity - ${status.login_attempts.current} attempts in last minute`);
+            }
+
+            const banner = document.getElementById('alertBanner');
+            if (alerts.length > 0) {
+                banner.innerHTML = alerts.join('<br>');
+                banner.className = 'alert-banner active';
+            } else {
+                banner.className = 'alert-banner';
+            }
+        }
+
+        async function saveConfiguration() {
+            try {
+                const token = localStorage.getItem('token');
+                const config = {
+                    max_concurrent_users: document.getElementById('maxUsersInput').value,
+                    max_login_attempts_per_min: document.getElementById('maxLoginInput').value,
+                    max_failed_logins_per_min: document.getElementById('maxFailedInput').value
+                };
+
+                const response = await fetch(`${API_BASE}/config`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(config)
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('✅ Configuration updated successfully!');
+                    await loadConfiguration();
+                    await refreshStatus();
+                } else {
+                    alert('❌ Failed to update configuration: ' + data.message);
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Check authentication
+        if (!localStorage.getItem('token')) {
+            window.location.href = 'login.html';
+        } else {
+            init();
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (refreshInterval) clearInterval(refreshInterval);
+        });
+    </script>
+</body>
+
+</html>

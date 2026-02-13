@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - AI Intrusion Detection System</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body {
+            padding-top: 80px;
+        }
+
+        .qr-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .qr-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .qr-preview {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+        }
+
+        .qr-image {
+            max-width: 100%;
+            border-radius: var(--radius-md);
+            box-shadow: 0 0 40px rgba(102, 126, 234, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .color-picker-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .color-input {
+            width: 60px;
+            height: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            background: transparent;
+        }
+
+        @media (max-width: 1024px) {
+            .qr-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid-background"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/dashboard.html" class="navbar-brand">
+                🛡️ AI IDS
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="/dashboard.html" class="navbar-link">Dashboard</a></li>
+                <li><a href="/encryption.html" class="navbar-link">Encryption</a></li>
+                <li><a href="/qr-generator.html" class="navbar-link active">QR Generator</a></li>
+                <li><a href="/admin.html" class="navbar-link" id="adminLink" style="display: none;">Admin</a></li>
+                <li><a href="#" class="navbar-link" id="logoutBtn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="qr-container">
+        <h1 class="text-gradient mb-3">📱 QR Code Generator</h1>
+        <p class="text-secondary mb-5">Generate secure QR codes for authentication and data sharing</p>
+
+        <div class="qr-grid">
+            <!-- QR Configuration -->
+            <div class="glass-card-premium">
+                <h2 class="mb-3">⚙️ Configuration</h2>
+
+                <div class="form-group">
+                    <label class="form-label">QR Code Type</label>
+                    <select id="qrType" class="form-select" onchange="updateQRForm()">
+                        <option value="text">Plain Text</option>
+                        <option value="encrypted">Encrypted Data</option>
+                        <option value="auth">Authentication Token</option>
+                        <option value="url">URL</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="dataGroup">
+                    <label class="form-label">Data</label>
+                    <textarea id="qrData" class="form-textarea" rows="4"
+                        placeholder="Enter data for QR code..."></textarea>
+                </div>
+
+                <div class="form-group" id="encryptGroup" style="display: none;">
+                    <label class="form-label">Encryption Password</label>
+                    <input type="password" id="encryptPassword" class="form-input"
+                        placeholder="Password for encryption">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Size (pixels)</label>
+                    <input type="range" id="qrSize" min="200" max="600" value="300" class="form-input"
+                        oninput="document.getElementById('sizeValue').textContent = this.value">
+                    <div style="text-align: center; margin-top: 0.5rem; color: var(--text-secondary);">
+                        <span id="sizeValue">300</span> px
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Error Correction Level</label>
+                    <select id="errorLevel" class="form-select">
+                        <option value="L">Low (7%)</option>
+                        <option value="M">Medium (15%)</option>
+                        <option value="Q">Quartile (25%)</option>
+                        <option value="H" selected>High (30%)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Colors</label>
+                    <div class="color-picker-group">
+                        <div class="color-input-wrapper">
+                            <input type="color" id="darkColor" class="color-input" value="#667eea">
+                            <span>Dark</span>
+                        </div>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="lightColor" class="color-input" value="#ffffff">
+                            <span>Light</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group mt-3">
+                    <button class="btn btn-primary" onclick="generateQR()">🎨 Generate QR Code</button>
+                    <button class="btn btn-success" onclick="downloadQR()" id="downloadBtn" disabled>💾
+                        Download</button>
+                </div>
+            </div>
+
+            <!-- QR Preview -->
+            <div class="glass-card-premium">
+                <h2 class="mb-3">👁️ Preview</h2>
+                <div class="qr-preview" id="qrPreview">
+                    <p class="text-secondary">QR code will appear here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let token = localStorage.getItem('token');
+        let currentQRDataURL = '';
+
+        if (!token) {
+            window.location.href = '/login.html';
+        }
+
+        // Check admin
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (user.role === 'admin') {
+            document.getElementById('adminLink').style.display = 'block';
+        }
+
+        function updateQRForm() {
+            const type = document.getElementById('qrType').value;
+            const encryptGroup = document.getElementById('encryptGroup');
+            const dataGroup = document.getElementById('dataGroup');
+
+            if (type === 'encrypted') {
+                encryptGroup.style.display = 'block';
+            } else {
+                encryptGroup.style.display = 'none';
+            }
+
+            if (type === 'auth') {
+                dataGroup.style.display = 'none';
+            } else {
+                dataGroup.style.display = 'block';
+            }
+        }
+
+        async function generateQR() {
+            const type = document.getElementById('qrType').value;
+            let data = document.getElementById('qrData').value;
+
+            // Handle different QR types
+            if (type === 'auth') {
+                // Use current user's token
+                data = JSON.stringify({
+                    userId: user.id,
+                    username: user.username,
+                    token: token,
+                    timestamp: new Date().toISOString()
+                });
+            } else if (type === 'encrypted') {
+                const password = document.getElementById('encryptPassword').value;
+                if (!password) {
+                    alert('Please enter encryption password');
+                    return;
+                }
+
+                // Encrypt data first
+                const encryptResponse = await fetch(`${API_URL}/crypto/aes/encrypt`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plaintext: data, password })
+                });
+
+                const encryptData = await encryptResponse.json();
+                if (!encryptData.success) {
+                    alert('Encryption failed');
+                    return;
+                }
+
+                data = encryptData.encrypted;
+            }
+
+            if (!data) {
+                alert('Please enter data for QR code');
+                return;
+            }
+
+            // Generate QR code
+            const qrRequestData = {
+                data: data,
+                size: parseInt(document.getElementById('qrSize').value),
+                errorCorrection: document.getElementById('errorLevel').value,
+                darkColor: document.getElementById('darkColor').value,
+                lightColor: document.getElementById('lightColor').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/crypto/qr/generate`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify(qrRequestData)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    currentQRDataURL = result.qrCode || result.dataURL;
+                    document.getElementById('qrPreview').innerHTML = `
+                        <img src="${currentQRDataURL}" alt="Generated QR Code" class="qr-image">
+                    `;
+                    document.getElementById('downloadBtn').disabled = false;
+                } else {
+                    alert('QR generation failed: ' + result.message);
+                }
+            } catch (error) {
+                console.error('QR generation error:', error);
+                alert('Failed to generate QR code');
+            }
+        }
+
+        function downloadQR() {
+            if (!currentQRDataURL) {
+                alert('Please generate a QR code first');
+                return;
+            }
+
+            const link = document.createElement('a');
+            link.href = currentQRDataURL;
+            link.download = `qr-code-${Date.now()}.png`;
+            link.click();
+        }
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.clear();
+            window.location.href = '/login.html';
+        });
+    </script>
+</body>
+
+</html>

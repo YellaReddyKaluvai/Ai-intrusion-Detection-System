@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encryption Tools - AI Intrusion Detection System</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body {
+            padding-top: 80px;
+        }
+
+        .tools-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+        }
+
+        .tool-card {
+            padding: 2rem;
+        }
+
+        .tool-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tool-icon {
+            font-size: 2.5rem;
+        }
+
+        .tool-title {
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .tool-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .output-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            word-break: break-all;
+            margin-bottom: 1rem;
+        }
+
+        .key-display {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            word-break: break-all;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-container {
+            margin-bottom: 2rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all var(--transition-normal);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab.active {
+            color: var(--neon-cyan);
+            border-bottom-color: var(--neon-cyan);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 1024px) {
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid-background"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/dashboard.html" class="navbar-brand">
+                🛡️ AI IDS
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="/dashboard.html" class="navbar-link">Dashboard</a></li>
+                <li><a href="/encryption.html" class="navbar-link active">Encryption</a></li>
+                <li><a href="/qr-generator.html" class="navbar-link">QR Generator</a></li>
+                <li><a href="/admin.html" class="navbar-link" id="adminLink" style="display: none;">Admin</a></li>
+                <li><a href="#" class="navbar-link" id="logoutBtn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="tools-container">
+        <h1 class="text-gradient mb-3">🔐 Encryption & Security Tools</h1>
+        <p class="text-secondary mb-5">Advanced cryptographic operations for secure data protection</p>
+
+        <!-- Encryption Tabs -->
+        <div class="tab-container">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('aes')">AES Encryption</button>
+                <button class="tab" onclick="switchTab('rsa')">RSA Encryption</button>
+                <button class="tab" onclick="switchTab('hybrid')">Hybrid Encryption</button>
+                <button class="tab" onclick="switchTab('signature')">Digital Signature</button>
+                <button class="tab" onclick="switchTab('hash')">Hashing</button>
+                <button class="tab" onclick="switchTab('base64')">Base64 Encoding</button>
+            </div>
+
+            <!-- AES Tab -->
+            <div id="aes-tab" class="tab-content active">
+                <div class="glass-card-premium">
+                    <div class="tool-header">
+                        <div class="tool-icon">🔒</div>
+                        <div>
+                            <h2 class="tool-title">AES-256-GCM Encryption</h2>
+                            <p class="tool-description">Symmetric encryption with authenticated encryption mode</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Plaintext</label>
+                        <textarea id="aesPlaintext" class="form-textarea" rows="4"
+                            placeholder="Enter text to encrypt..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="aesPassword" class="form-input"
+                            placeholder="Enter encryption password">
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="aesEncrypt()">🔒 Encrypt</button>
+                        <button class="btn btn-accent" onclick="aesDecrypt()">🔓 Decrypt</button>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label class="form-label">Output</label>
+                        <div id="aesOutput" class="output-box">Result will appear here...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RSA Tab -->
+            <div id="rsa-tab" class="tab-content">
+                <div class="glass-card-premium">
+                    <div class="tool-header">
+                        <div class="tool-icon">🔑</div>
+                        <div>
+                            <h2 class="tool-title">RSA-2048 Encryption</h2>
+                            <p class="tool-description">Asymmetric encryption with public/private key pairs</p>
+                        </div>
+                    </div>
+
+                    <button id="rsaGenBtn" class="btn btn-success mb-3">Generate Key Pair</button>
+
+                    <div class="form-group">
+                        <label class="form-label">Public Key</label>
+                        <div id="rsaPublicKey" class="key-display">Click "Generate Key Pair" to create keys</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Private Key</label>
+                        <div id="rsaPrivateKey" class="key-display">Private key will appear here...</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Message</label>
+                        <textarea id="rsaMessage" class="form-textarea" rows="3"
+                            placeholder="Enter message..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="rsaEncrypt()">🔒 Encrypt</button>
+                        <button class="btn btn-accent" onclick="rsaDecrypt()">🔓 Decrypt</button>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label class="form-label">Output</label>
+                        <div id="rsaOutput" class="output-box">Result will appear here...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hybrid Tab -->
+            <div id="hybrid-tab" class="tab-content">
+                <div class="glass-card-premium">
+                    <div class="tool-header">
+                        <div class="tool-icon">⚡</div>
+                        <div>
+                            <h2 class="tool-title">Hybrid Encryption (AES + RSA)</h2>
+                            <p class="tool-description">Efficient encryption for large data using combined approach</p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mb-3">
+                        Hybrid encryption uses RSA to encrypt a random AES key, then uses that AES key to encrypt your
+                        data. This combines the security of RSA with the efficiency of AES.
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Data</label>
+                        <textarea id="hybridData" class="form-textarea" rows="4"
+                            placeholder="Enter large text or data..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="hybridEncrypt()">🔒 Encrypt</button>
+                        <button class="btn btn-accent" onclick="hybridDecrypt()">🔓 Decrypt</button>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label class="form-label">Encrypted Data</label>
+                        <div id="hybridEncryptedData" class="output-box">Encrypted data will appear here...</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Encrypted Key</label>
+                        <div id="hybridEncryptedKey" class="output-box">Encrypted AES key will appear here...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Digital Signature Tab -->
+            <div id="signature-tab" class="tab-content">
+                <div class="glass-card-premium">
+                    <div class="tool-header">
+                        <div class="tool-icon">✍️</div>
+                        <div>
+                            <h2 class="tool-title">Digital Signature</h2>
+                            <p class="tool-description">Sign and verify data integrity with RSA signatures</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Data to Sign</label>
+                        <textarea id="signData" class="form-textarea" rows="3"
+                            placeholder="Enter data to sign..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="signData()">✍️ Sign Data</button>
+                        <button class="btn btn-accent" onclick="verifySignature()">✅ Verify Signature</button>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label class="form-label">Signature</label>
+                        <div id="signatureOutput" class="output-box">Signature will appear here...</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Hash</label>
+                        <div id="hashOutput" class="output-box">SHA-256 hash will appear here...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hash Tab -->
+            <div id="hash-tab" class="tab-content">
+                <div class="glass-card-premium">
+                    <div class="tool-header">
+                        <div class="tool-icon">🔐</div>
+                        <div>
+                            <h2 class="tool-title">SHA-256 Hashing</h2>
+                            <p class="tool-description">Cryptographic hash function with optional salt</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Data to Hash</label>
+                        <textarea id="hashData" class="form-textarea" rows="3"
+                            placeholder="Enter data to hash..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" id="useSalt" style="width: auto;">
+                            <span class="form-label" style="margin: 0;">Use Salt</span>
+                        </label>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="hashData()">🔐 Generate Hash</button>
+
+                    <div class="form-group mt-3">
+                        <label class="form-label">Hash Output</label>
+                        <div id="hashResult" class="output-box">Hash will appear here...</div>
+                    </div>
+
+                    <div class="form-group" id="saltOutput" style="display: none;">
+                        <label class="form-label">Salt</label>
+                        <div id="saltResult" class="output-box">Salt will appear here...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Base64 Tab -->
+            <div id="base64-tab" class="tab-content">
+                <div class="glass-card-premium">
+                    <div class="tool-header">
+                        <div class="tool-icon">📝</div>
+                        <div>
+                            <h2 class="tool-title">Base64 Encoding</h2>
+                            <p class="tool-description">Encode and decode data in Base64 format</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Input Text</label>
+                        <textarea id="base64Input" class="form-textarea" rows="4"
+                            placeholder="Enter text to encode/decode..."></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="base64Encode()">📤 Encode</button>
+                        <button class="btn btn-accent" onclick="base64Decode()">📥 Decode</button>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label class="form-label">Output</label>
+                        <div id="base64Output" class="output-box">Result will appear here...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        let token = localStorage.getItem('token');
+        let rsaKeys = { publicKey: '', privateKey: '' };
+        let hybridData = { encryptedData: '', encryptedKey: '' };
+        let signatureData = { signature: '', timestamp: '' };
+
+        if (!token) {
+            window.location.href = '/login.html';
+        }
+
+        // Check admin
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (user.role === 'admin') {
+            document.getElementById('adminLink').style.display = 'block';
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // AES Functions
+        async function aesEncrypt() {
+            const plaintext = document.getElementById('aesPlaintext').value;
+            const password = document.getElementById('aesPassword').value;
+
+            const response = await fetch(`${API_URL}/crypto/aes/encrypt`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plaintext, password })
+            });
+
+            const data = await response.json();
+            document.getElementById('aesOutput').textContent = data.success ? data.encrypted : data.message;
+        }
+
+        async function aesDecrypt() {
+            const encrypted = document.getElementById('aesOutput').textContent;
+            const password = document.getElementById('aesPassword').value;
+
+            const response = await fetch(`${API_URL}/crypto/aes/decrypt`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ encrypted, password })
+            });
+
+            const data = await response.json();
+            document.getElementById('aesOutput').textContent = data.success ? data.decrypted : data.message;
+        }
+
+        // RSA Functions
+        async function generateRSAKeys() {
+            let btn = null;
+            let originalText = 'Generate Key Pair';
+
+            try {
+                // Get button securely
+                btn = document.getElementById('rsaGenBtn');
+                if (!btn) throw new Error('Button ID "rsaGenBtn" not found in DOM');
+
+                originalText = btn.innerHTML;
+                console.log('Starting RSA Key Generation...');
+
+                // Visual feedback
+                btn.innerHTML = '⏳ Generating...';
+                btn.disabled = true;
+
+                // Check token
+                if (!token) {
+                    throw new Error('You are not logged in. Please reload the page.');
+                }
+
+                const response = await fetch(`${API_URL}/crypto/rsa/generate-keys`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server returned ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    rsaKeys = { publicKey: data.publicKey, privateKey: data.privateKey };
+
+                    // Update UI
+                    document.getElementById('rsaPublicKey').textContent = data.publicKey;
+                    document.getElementById('rsaPrivateKey').textContent = data.privateKey;
+
+                    // Success feedback
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-primary');
+                    btn.innerHTML = '✅ Keys Generated!';
+                    setTimeout(() => {
+                        if (btn) {
+                            btn.innerHTML = originalText;
+                            btn.classList.add('btn-success');
+                            btn.classList.remove('btn-primary');
+                            btn.disabled = false;
+                        }
+                    }, 2000);
+                } else {
+                    throw new Error(data.message || 'Unknown error from server');
+                }
+            } catch (error) {
+                console.error('RSA Gen Error:', error);
+                alert('⚠️ Failed to generate keys: ' + error.message);
+                if (btn) {
+                    btn.innerHTML = '❌ Failed';
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    }, 2000);
+                }
+            }
+        }
+
+        async function rsaEncrypt() {
+            const plaintext = document.getElementById('rsaMessage').value;
+
+            const response = await fetch(`${API_URL}/crypto/rsa/encrypt`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plaintext, publicKey: rsaKeys.publicKey })
+            });
+
+            const data = await response.json();
+            document.getElementById('rsaOutput').textContent = data.success ? data.encrypted : data.message;
+        }
+
+        async function rsaDecrypt() {
+            const encrypted = document.getElementById('rsaOutput').textContent;
+
+            const response = await fetch(`${API_URL}/crypto/rsa/decrypt`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ encrypted, privateKey: rsaKeys.privateKey })
+            });
+
+            const data = await response.json();
+            document.getElementById('rsaOutput').textContent = data.success ? data.decrypted : data.message;
+        }
+
+        // Hybrid Functions
+        async function hybridEncrypt() {
+            const plaintext = document.getElementById('hybridData').value;
+
+            const response = await fetch(`${API_URL}/crypto/hybrid/encrypt`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plaintext, publicKey: rsaKeys.publicKey })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                hybridData = { encryptedData: data.encryptedData, encryptedKey: data.encryptedKey };
+                document.getElementById('hybridEncryptedData').textContent = data.encryptedData;
+                document.getElementById('hybridEncryptedKey').textContent = data.encryptedKey;
+            }
+        }
+
+        async function hybridDecrypt() {
+            const response = await fetch(`${API_URL}/crypto/hybrid/decrypt`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    encryptedData: hybridData.encryptedData,
+                    encryptedKey: hybridData.encryptedKey,
+                    privateKey: rsaKeys.privateKey
+                })
+            });
+
+            const data = await response.json();
+            document.getElementById('hybridEncryptedData').textContent = data.success ? data.decrypted : data.message;
+        }
+
+        // Digital Signature Functions
+        async function signData() {
+            const data = document.getElementById('signData').value;
+
+            const response = await fetch(`${API_URL}/crypto/signature/sign`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ data, privateKey: rsaKeys.privateKey })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                signatureData = { signature: result.signature, timestamp: result.timestamp };
+                document.getElementById('signatureOutput').textContent = result.signature;
+                document.getElementById('hashOutput').textContent = result.hash;
+            }
+        }
+
+        async function verifySignature() {
+            const data = document.getElementById('signData').value;
+
+            const response = await fetch(`${API_URL}/crypto/signature/verify`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    data,
+                    signature: signatureData.signature,
+                    publicKey: rsaKeys.publicKey
+                })
+            });
+
+            const result = await response.json();
+            document.getElementById('signatureOutput').textContent = result.success && result.isValid
+                ? '✅ Signature is VALID'
+                : '❌ Signature is INVALID';
+        }
+
+        // Hash Functions
+        async function hashData() {
+            const data = document.getElementById('hashData').value;
+            const useSalt = document.getElementById('useSalt').checked;
+
+            let salt = '';
+            if (useSalt) {
+                // Generate random salt
+                const array = new Uint8Array(16);
+                window.crypto.getRandomValues(array);
+                salt = Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
+            }
+
+            const response = await fetch(`${API_URL}/crypto/hash/sha256`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ data, salt })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                document.getElementById('hashResult').textContent = result.hash;
+                if (useSalt) {
+                    document.getElementById('saltOutput').style.display = 'block';
+                    document.getElementById('saltResult').textContent = salt;
+                } else {
+                    document.getElementById('saltOutput').style.display = 'none';
+                }
+            }
+        }
+
+        // Base64 Functions
+        async function base64Encode() {
+            const text = document.getElementById('base64Input').value;
+
+            const response = await fetch(`${API_URL}/crypto/base64/encode`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ data: text })
+            });
+
+            const data = await response.json();
+            document.getElementById('base64Output').textContent = data.success ? data.encoded : data.message;
+        }
+
+        async function base64Decode() {
+            const encoded = document.getElementById('base64Input').value;
+
+            const response = await fetch(`${API_URL}/crypto/base64/decode`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ encoded })
+            });
+
+            const data = await response.json();
+            document.getElementById('base64Output').textContent = data.success ? data.decoded : data.message;
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Encryption Module Loaded');
+
+            // --- Helpers ---
+            function arrayBufferToBase64(buffer) {
+                let binary = '';
+                const bytes = new Uint8Array(buffer);
+                const len = bytes.byteLength;
+                for (let i = 0; i < len; i++) {
+                    binary += String.fromCharCode(bytes[i]);
+                }
+                return window.btoa(binary);
+            }
+
+            function formatPEM(b64, type) {
+                const header = `-----BEGIN ${type} KEY-----`;
+                const footer = `-----END ${type} KEY-----`;
+                let body = '';
+                for (let i = 0; i < b64.length; i += 64) {
+                    body += b64.slice(i, i + 64) + '\n';
+                }
+                return `${header}\n${body}${footer}`;
+            }
+
+            async function generateLocalKeys() {
+                try {
+                    const keyPair = await window.crypto.subtle.generateKey(
+                        {
+                            name: "RSA-OAEP",
+                            modulusLength: 2048,
+                            publicExponent: new Uint8Array([1, 0, 1]),
+                            hash: "SHA-256"
+                        },
+                        true,
+                        ["encrypt", "decrypt"]
+                    );
+
+                    const pubExport = await window.crypto.subtle.exportKey("spki", keyPair.publicKey);
+                    const privExport = await window.crypto.subtle.exportKey("pkcs8", keyPair.privateKey);
+
+                    return {
+                        publicKey: formatPEM(arrayBufferToBase64(pubExport), 'PUBLIC'),
+                        privateKey: formatPEM(arrayBufferToBase64(privExport), 'PRIVATE')
+                    };
+                } catch (e) {
+                    console.error('Local Gen Error:', e);
+                    throw e;
+                }
+            }
+
+            // --- RSA Functions ---
+            const rsaBtn = document.getElementById('rsaGenBtn');
+            if (rsaBtn) {
+                rsaBtn.addEventListener('click', async () => {
+                    const btn = rsaBtn;
+                    const originalText = btn.innerHTML;
+                    let success = false;
+
+                    try {
+                        console.log('RSA Gen: Clicked');
+                        // alert('DEBUG: Button Clicked!'); // Uncomment if user needs extreme verification
+                        btn.innerHTML = '⏳ Generating...';
+                        btn.disabled = true;
+
+                        if (!token) {
+                            alert('Warning: You are not logged in. Using offline mode.');
+                        }
+
+                        // Strategy A: Server
+                        try {
+                            console.log('Attempting Server Generation...');
+                            const response = await fetch(`${API_URL}/crypto/rsa/generate-keys`, {
+                                method: 'POST',
+                                headers: {
+                                    'Authorization': `Bearer ${token}`,
+                                    'Content-Type': 'application/json'
+                                }
+                            });
+
+                            if (response.ok) {
+                                const data = await response.json();
+                                if (data.success) {
+                                    rsaKeys = { publicKey: data.publicKey, privateKey: data.privateKey };
+                                    success = true;
+                                    console.log('Server Generation Success');
+                                }
+                            }
+                        } catch (serverErr) {
+                            console.warn('Server Generation Failed, falling back to Local:', serverErr);
+                        }
+
+                        // Strategy B: Local Fallback (if server failed)
+                        if (!success) {
+                            console.log('Attempting Local Generation...');
+                            try {
+                                const localKeys = await generateLocalKeys();
+                                rsaKeys = { publicKey: localKeys.publicKey, privateKey: localKeys.privateKey };
+                                success = true;
+                                alert('Notice: Keys generated locally (Offline Mode) due to server unavailability.');
+                            } catch (localErr) {
+                                throw new Error('Both Server and Local generation failed: ' + localErr.message);
+                            }
+                        }
+
+                        if (success) {
+                            // Update UI
+                            document.getElementById('rsaPublicKey').textContent = rsaKeys.publicKey;
+                            document.getElementById('rsaPrivateKey').textContent = rsaKeys.privateKey;
+
+                            btn.classList.remove('btn-success');
+                            btn.classList.add('btn-primary');
+                            btn.innerHTML = '✅ Keys Created!';
+                            setTimeout(() => {
+                                btn.innerHTML = originalText;
+                                btn.classList.add('btn-success');
+                                btn.classList.remove('btn-primary');
+                                btn.disabled = false;
+                            }, 2000);
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        alert('CRITICAL FAILURE: ' + e.message);
+                        btn.innerHTML = '❌ Failed';
+                        setTimeout(() => {
+                            btn.innerHTML = originalText;
+                            btn.disabled = false;
+                        }, 2000);
+                    }
+                });
+            } else {
+                console.error('CRITICAL: RSA Button not found in DOM');
+            }
+
+            // --- Logout ---
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.clear();
+                window.location.href = '/login.html';
+            });
+        });
+    </script>
+</body>
+
+</html>

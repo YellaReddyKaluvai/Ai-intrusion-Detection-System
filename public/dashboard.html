@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AI Intrusion Detection System</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body {
+            padding-top: 80px;
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .welcome-text {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info {
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .role-badge {
+            padding: 0.25rem 0.75rem;
+            background: var(--primary-gradient);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: var(--primary-gradient);
+            opacity: 0.1;
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-trend {
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .trend-up {
+            color: var(--neon-green);
+        }
+
+        .trend-down {
+            color: var(--neon-pink);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .threat-feed {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .threat-item {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-normal);
+        }
+
+        .threat-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .threat-item.critical {
+            border-color: var(--neon-pink);
+        }
+
+        .threat-item.high {
+            border-color: var(--neon-orange);
+        }
+
+        .threat-item.medium {
+            border-color: #fbbf24;
+        }
+
+        .threat-item.low {
+            border-color: var(--neon-green);
+        }
+
+        .threat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .threat-type {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .threat-time {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .threat-description {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .threat-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .severity-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .severity-critical {
+            background: rgba(236, 72, 153, 0.2);
+            color: var(--neon-pink);
+        }
+
+        .severity-high {
+            background: rgba(249, 115, 22, 0.2);
+            color: var(--neon-orange);
+        }
+
+        .severity-medium {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .severity-low {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--neon-green);
+        }
+
+        .quick-actions {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .action-card {
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            text-align: center;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .action-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .action-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid-background"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/dashboard.html" class="navbar-brand">
+                🛡️ AI IDS
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="/dashboard.html" class="navbar-link active">Dashboard</a></li>
+                <li data-role-required="security_analyst"><a href="/network-monitor.html" class="navbar-link">🛡️
+                        Network Monitor</a></li>
+                <li data-role-required="security_analyst"><a href="/rsa-new.html" class="navbar-link">🔑 RSA (New)</a>
+                </li>
+                <li data-role-required="security_analyst"><a href="/encryption.html" class="navbar-link">Legacy
+                        Crypto</a></li>
+                <li data-role-required="security_analyst"><a href="/qr-generator.html" class="navbar-link">QR
+                        Codes</a></li>
+                <li data-role-required="admin"><a href="/admin.html" class="navbar-link" id="adminLink">Admin</a></li>
+                <li><a href="#" class="navbar-link" id="logoutBtn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header fade-in">
+            <h1 class="welcome-text text-gradient" id="welcomeText">Welcome back!</h1>
+            <div class="user-info">
+                <span id="userEmail"></span>
+                <span class="role-badge" id="userRole"></span>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="glass-card stat-card fade-in">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-value text-gradient" id="totalThreats">0</div>
+                <div class="stat-label">Total Threats</div>
+                <div class="stat-trend trend-up">↑ 12% from last week</div>
+            </div>
+
+            <div class="glass-card stat-card fade-in">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-value" style="color: var(--neon-pink);" id="activeThreats">0</div>
+                <div class="stat-label">Active Threats</div>
+                <div class="stat-trend trend-down">↓ 5% from yesterday</div>
+            </div>
+
+            <div class="glass-card stat-card fade-in">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" style="color: var(--neon-green);" id="resolvedThreats">0</div>
+                <div class="stat-label">Resolved</div>
+                <div class="stat-trend trend-up">↑ 23% this month</div>
+            </div>
+
+            <div class="glass-card stat-card fade-in">
+                <div class="stat-icon">🔒</div>
+                <div class="stat-value" style="color: var(--neon-cyan);">99.9%</div>
+                <div class="stat-label">System Uptime</div>
+                <div class="stat-trend" style="color: var(--neon-green);">● Online</div>
+            </div>
+        </div>
+
+        <!-- Manual Threat Detection Section -->
+        <div class="glass-card-premium" style="margin-bottom: 2rem;">
+            <h2 class="mb-3">🎯 Network Threat Detector</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                Enter network metrics to detect potential threats
+            </p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+                        Number of Users Entering Network
+                    </label>
+                    <input type="number" id="userCountInput" class="form-control" placeholder="e.g., 150" min="0"
+                        style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white; font-size: 16px;">
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+                        Maximum User Limit
+                    </label>
+                    <input type="number" id="userLimitInput" class="form-control" placeholder="e.g., 100" min="1"
+                        style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white; font-size: 16px;">
+                </div>
+            </div>
+
+            <button onclick="checkForThreat()" class="btn btn-primary"
+                style="width: 100%; padding: 15px; font-size: 18px; font-weight: bold;">
+                🔍 Detect Threat
+            </button>
+
+            <div id="threatResult" style="margin-top: 1.5rem; padding: 1.5rem; border-radius: 12px; display: none;">
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Threat Feed -->
+            <div class="glass-card-premium">
+                <h2 class="mb-3">🚨 Live Threat Feed</h2>
+                <div class="threat-feed" id="threatFeed">
+                    <div class="spinner-container">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div>
+                <h2 class="mb-3">⚡ Quick Actions</h2>
+                <div class="quick-actions">
+                    <div class="glass-card action-card" onclick="window.location.href='/encryption.html'">
+                        <div class="action-icon">🔐</div>
+                        <div class="action-title">Encryption Tools</div>
+                        <div class="action-description">Encrypt/decrypt data with AES, RSA, or hybrid encryption</div>
+                    </div>
+
+                    <div class="glass-card action-card" onclick="window.location.href='/qr-generator.html'">
+                        <div class="action-icon">📱</div>
+                        <div class="action-title">QR Generator</div>
+                        <div class="action-description">Generate secure QR codes for authentication</div>
+                    </div>
+
+                    <div class="glass-card action-card" onclick="generateAuthQR()">
+                        <div class="action-icon">🎫</div>
+                        <div class="action-title">Auth QR Code</div>
+                        <div class="action-description">Generate your authentication QR code</div>
+                    </div>
+
+                    <div class="glass-card action-card" id="adminAction" style="display: none;"
+                        onclick="window.location.href='/admin.html'">
+                        <div class="action-icon">⚙️</div>
+                        <div class="action-title">Admin Panel</div>
+                        <div class="action-description">Manage users and access control</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 2000; display: flex; align-items: center; justify-content: center;">
+        <div class="glass-card-premium" style="max-width: 400px; text-align: center;">
+            <h2 class="mb-3">Your Authentication QR Code</h2>
+            <div id="qrCodeContainer"></div>
+            <button class="btn btn-ghost mt-3" onclick="closeQRModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let token = localStorage.getItem('token');
+        let user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        // Check authentication
+        if (!token) {
+            window.location.href = '/login.html';
+        }
+
+        // Initialize dashboard
+        async function initDashboard() {
+            // Set user info
+            document.getElementById('welcomeText').textContent = `Welcome back, ${user.username}!`;
+            document.getElementById('userEmail').textContent = user.email;
+            document.getElementById('userRole').textContent = user.role.replace('_', ' ').toUpperCase();
+
+
+            // Initialize role-based UI
+            initializeRoleBasedUI(user.role);
+
+            // Load stats
+            await loadStats();
+
+            // Load threat feed
+            await loadThreatFeed();
+
+            // Refresh threat feed every 10 seconds
+            setInterval(loadThreatFeed, 10000);
+        }
+
+        // Role-based UI Controller
+        function initializeRoleBasedUI(role) {
+            // Define role permissions
+            const rolePermissions = {
+                user: [], // Users see only dashboard (no extra features)
+                security_analyst: ['security_analyst', 'admin'], // Can see analyst and admin features
+                admin: ['security_analyst', 'admin'] // Can see everything
+            };
+
+            const allowedRoles = rolePermissions[role] || [];
+
+            // Show/hide navigation items based on role
+            document.querySelectorAll('[data-role-required]').forEach(element => {
+                const requiredRole = element.getAttribute('data-role-required');
+
+                // Show if user's allowed roles include the required role
+                if (allowedRoles.includes(requiredRole)) {
+                    element.style.display = 'list-item';
+                } else {
+                    element.style.display = 'none';
+                }
+            });
+
+            // Update role badge styling
+            const roleBadge = document.getElementById('userRole');
+            if (role === 'admin') {
+                roleBadge.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            } else if (role === 'security_analyst') {
+                roleBadge.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+            } else {
+                roleBadge.style.background = 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)';
+            }
+        }
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_URL}/intrusion/stats`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    const stats = data.stats;
+                    document.getElementById('totalThreats').textContent = stats.bySeverity.reduce((sum, s) => sum + s.count, 0);
+
+                    const active = stats.byStatus.find(s => s.status === 'detected' || s.status === 'investigating');
+                    document.getElementById('activeThreats').textContent = active ? active.count : 0;
+
+                    const resolved = stats.byStatus.find(s => s.status === 'resolved');
+                    document.getElementById('resolvedThreats').textContent = resolved ? resolved.count : 0;
+                }
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+
+        // Load threat feed
+        async function loadThreatFeed() {
+            try {
+                const response = await fetch(`${API_URL}/intrusion/logs?limit=20`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    displayThreats(data.logs);
+                }
+            } catch (error) {
+                console.error('Failed to load threats:', error);
+            }
+        }
+
+        // Display threats
+        function displayThreats(threats) {
+            const feed = document.getElementById('threatFeed');
+
+            if (threats.length === 0) {
+                feed.innerHTML = '<p class="text-center text-secondary">No threats detected</p>';
+                return;
+            }
+
+            feed.innerHTML = threats.map(threat => `
+                <div class="threat-item ${threat.severity} fade-in">
+                    <div class="threat-header">
+                        <span class="threat-type">${threat.threat_type}</span>
+                        <span class="threat-time">${formatTime(threat.timestamp)}</span>
+                    </div>
+                    <div class="threat-description">${threat.description}</div>
+                    <div class="threat-meta">
+                        <span class="severity-badge severity-${threat.severity}">${threat.severity}</span>
+                        <span style="color: var(--text-muted);">IP: ${threat.source_ip}</span>
+                        <span style="color: var(--text-muted);">Status: ${threat.status}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Format timestamp
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000);
+
+            if (diff < 60) return 'Just now';
+            if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+            return date.toLocaleDateString();
+        }
+
+        // Generate Auth QR Code
+        async function generateAuthQR() {
+            try {
+                const response = await fetch(`${API_URL}/auth/qr-code`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('qrCodeContainer').innerHTML = `
+                        <img src="${data.qrCode || data.dataURL}" alt="Auth QR Code" style="max-width: 100%; border-radius: 16px;">
+                    `;
+                    document.getElementById('qrModal').style.display = 'flex';
+                }
+            } catch (error) {
+                console.error('Failed to generate QR code:', error);
+            }
+        }
+
+        function closeQRModal() {
+            document.getElementById('qrModal').style.display = 'none';
+        }
+
+        // Manual Threat Detection Function
+        async function checkForThreat() {
+            const userCount = parseInt(document.getElementById('userCountInput').value);
+            const userLimit = parseInt(document.getElementById('userLimitInput').value);
+            const resultDiv = document.getElementById('threatResult');
+
+            // Validation
+            if (isNaN(userCount) || isNaN(userLimit)) {
+                resultDiv.style.display = 'block';
+                resultDiv.style.background = 'rgba(251, 191, 36, 0.2)';
+                resultDiv.style.border = '2px solid #fbbf24';
+                resultDiv.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">⚠️</div>
+                        <h3>Invalid Input</h3>
+                        <p>Please enter valid numbers for both fields.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (userLimit <= 0) {
+                resultDiv.style.display = 'block';
+                resultDiv.style.background = 'rgba(251, 191, 36, 0.2)';
+                resultDiv.style.border = '2px solid #fbbf24';
+                resultDiv.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">⚠️</div>
+                        <h3>Invalid Limit</h3>
+                        <p>User limit must be greater than 0.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Calculate percentage
+            const percentage = ((userCount / userLimit) * 100).toFixed(1);
+            const isThreat = userCount > userLimit;
+            const isWarning = !isThreat && userCount > (userLimit * 0.8);
+
+            // Display result
+            resultDiv.style.display = 'block';
+
+            if (isThreat) {
+                // THREAT DETECTED
+                resultDiv.style.background = 'rgba(236, 72, 153, 0.2)';
+                resultDiv.style.border = '3px solid var(--neon-pink)';
+                resultDiv.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="font-size: 64px; margin-bottom: 15px; animation: pulse 1s infinite;">🚨</div>
+                        <h2 style="color: var(--neon-pink); margin-bottom: 10px;">THREAT DETECTED!</h2>
+                        <p style="font-size: 18px; margin-bottom: 15px;">
+                            Network capacity exceeded - Potential security risk
+                        </p>
+                        <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; text-align: center;">
+                                <div>
+                                    <div style="font-size: 36px; font-weight: bold; color: var(--neon-pink);">${userCount}</div>
+                                    <div style="color: var(--text-secondary); margin-top: 5px;">Users Attempting</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 36px; font-weight: bold; color: var(--neon-orange);">${userLimit}</div>
+                                    <div style="color: var(--text-secondary); margin-top: 5px;">Maximum Limit</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 36px; font-weight: bold; color: var(--neon-pink);">${percentage}%</div>
+                                    <div style="color: var(--text-secondary); margin-top: 5px;">Capacity</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="background: rgba(236, 72, 153, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--neon-pink);">
+                            <strong>⚠️ Recommendation:</strong> ${userCount - userLimit} excess users detected. 
+                            Immediate action required to prevent network congestion and potential security breaches.
+                        </div>
+                    </div>
+                `;
+
+                // Log threat automatically
+                try {
+                    await fetch(`${API_URL}/intrusion/logs`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            threat_type: 'Network Capacity Exceeded',
+                            severity: 'critical',
+                            source_ip: 'Manual Detection',
+                            description: `Manual threat detection: ${userCount} users attempting to enter network exceeds limit of ${userLimit} (${percentage}% capacity)`
+                        })
+                    });
+
+                    // Refresh threat feed
+                    setTimeout(() => loadThreatFeed(), 500);
+                } catch (error) {
+                    console.error('Failed to log threat:', error);
+                }
+
+            } else if (isWarning) {
+                // WARNING - Approaching limit
+                resultDiv.style.background = 'rgba(251, 191, 36, 0.2)';
+                resultDiv.style.border = '3px solid #fbbf24';
+                resultDiv.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="font-size: 64px; margin-bottom: 15px;">⚠️</div>
+                        <h2 style="color: #fbbf24; margin-bottom: 10px;">WARNING: Approaching Limit</h2>
+                        <p style="font-size: 18px; margin-bottom: 15px;">
+                            Network capacity at ${percentage}% - Monitor closely
+                        </p>
+                        <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; text-align: center;">
+                                <div>
+                                    <div style="font-size: 36px; font-weight: bold; color: #fbbf24;">${userCount}</div>
+                                    <div style="color: var(--text-secondary); margin-top: 5px;">Current Users</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 36px; font-weight: bold; color: var(--neon-cyan);">${userLimit}</div>
+                                    <div style="color: var(--text-secondary); margin-top: 5px;">Maximum Limit</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 36px; font-weight: bold; color: #fbbf24;">${percentage}%</div>
+                                    <div style="color: var(--text-secondary); margin-top: 5px;">Capacity</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="background: rgba(251, 191, 36, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid #fbbf24;">
+                            <strong>💡 Advisory:</strong> Network usage is high. Consider preparing for potential capacity issues.
+                        </div>
+                    </div>
+                `;
+            } else {
+                // SAFE - No threat
+                resultDiv.style.background = 'rgba(16, 185, 129, 0.2)';
+                resultDiv.style.border = '3px solid var(--neon-green)';
+                resultDiv.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="font-size: 64px; margin-bottom: 15px;">✅</div>
+                        <h2 style="color: var(--neon-green); margin-bottom: 10px;">SAFE - No Threat Detected</h2>
+                        <p style="font-size: 18px; margin-bottom: 15px;">
+                            Network capacity within acceptable limits
+                        </p>
+                        <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; text-align: center;">
+                                <div>
+                                    <div style="font-size: 36px; font-weight: bold; color: var(--neon-green);">${userCount}</div>
+                                    <div style="color: var(--text-secondary); margin-top: 5px;">Current Users</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 36px; font-weight: bold; color: var(--neon-cyan);">${userLimit}</div>
+                                    <div style="color: var(--text-secondary); margin-top: 5px;">Maximum Limit</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 36px; font-weight: bold; color: var(--neon-green);">${percentage}%</div>
+                                    <div style="color: var(--text-secondary); margin-top: 5px;">Capacity</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="background: rgba(16, 185, 129, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--neon-green);">
+                            <strong>✓ Status:</strong> Network operating within normal parameters. ${userLimit - userCount} additional users can be accommodated.
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Scroll to result
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login.html';
+        });
+
+        // Initialize
+        initDashboard();
+    </script>
+</body>
+
+</html>

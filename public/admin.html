@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - AI Intrusion Detection System</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body {
+            padding-top: 80px;
+        }
+
+        .admin-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-tab {
+            padding: 1rem 2rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all var(--transition-normal);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .admin-tab.active {
+            color: var(--neon-cyan);
+            border-bottom-color: var(--neon-cyan);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            color: var(--neon-cyan);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            letter-spacing: 1px;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .permission-toggle {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .permission-cell {
+            text-align: center;
+        }
+
+        .permission-enabled {
+            color: var(--neon-green);
+        }
+
+        .permission-disabled {
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid-background"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/dashboard.html" class="navbar-brand">
+                🛡️ AI IDS
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="/dashboard.html" class="navbar-link">Dashboard</a></li>
+                <li><a href="/encryption.html" class="navbar-link">Encryption</a></li>
+                <li><a href="/qr-generator.html" class="navbar-link">QR Generator</a></li>
+                <li><a href="/admin.html" class="navbar-link active">Admin</a></li>
+                <li><a href="#" class="navbar-link" id="logoutBtn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <h1 class="text-gradient mb-3">⚙️ Admin Panel</h1>
+        <p class="text-secondary mb-5">Manage users, permissions, and system configuration</p>
+
+        <!-- Admin Tabs -->
+        <div class="admin-tabs">
+            <button class="admin-tab active" onclick="switchAdminTab('acm')">Access Control Matrix</button>
+            <button class="admin-tab" onclick="switchAdminTab('users')">User Management</button>
+            <button class="admin-tab" onclick="switchAdminTab('audit')">Audit Logs</button>
+        </div>
+
+        <!-- Access Control Matrix Tab -->
+        <div id="acm-tab" class="tab-content active">
+            <div class="glass-card-premium">
+                <h2 class="mb-3">🛡️ Access Control Matrix</h2>
+                <p class="text-secondary mb-4">Define permissions for each role and resource</p>
+
+                <div class="table-container">
+                    <table id="acmTable">
+                        <thead>
+                            <tr>
+                                <th>Role</th>
+                                <th>Object</th>
+                                <th class="permission-cell">Read</th>
+                                <th class="permission-cell">Write</th>
+                                <th class="permission-cell">Execute</th>
+                                <th class="permission-cell">Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody id="acmTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <div class="spinner-container">
+                                        <div class="spinner"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Management Tab -->
+        <div id="users-tab" class="tab-content">
+            <div class="glass-card-premium">
+                <h2 class="mb-3">👥 User Management</h2>
+                <p class="text-secondary mb-4">Manage user accounts and roles</p>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>MFA</th>
+                                <th>Created</th>
+                                <th>Last Login</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    <div class="spinner-container">
+                                        <div class="spinner"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audit Logs Tab -->
+        <div id="audit-tab" class="tab-content">
+            <div class="glass-card-premium">
+                <h2 class="mb-3">📋 Audit Logs</h2>
+                <p class="text-secondary mb-4">View system activity and security events</p>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Resource</th>
+                                <th>IP Address</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <div class="spinner-container">
+                                        <div class="spinner"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let token = localStorage.getItem('token');
+        let user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token || user.role !== 'admin') {
+            window.location.href = '/dashboard.html';
+        }
+
+        function switchAdminTab(tabName) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+
+            // Load data for the tab
+            if (tabName === 'acm') loadACM();
+            if (tabName === 'users') loadUsers();
+            if (tabName === 'audit') loadAuditLogs();
+        }
+
+        async function loadACM() {
+            try {
+                const response = await fetch(`${API_URL}/admin/acm`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    displayACM(data.matrix);
+                }
+            } catch (error) {
+                console.error('Failed to load ACM:', error);
+            }
+        }
+
+        function displayACM(matrix) {
+            const tbody = document.getElementById('acmTableBody');
+            tbody.innerHTML = matrix.map(row => `
+                <tr>
+                    <td><strong>${row.subject_role.replace('_', ' ').toUpperCase()}</strong></td>
+                    <td>${row.object_name}</td>
+                    <td class="permission-cell ${row.can_read ? 'permission-enabled' : 'permission-disabled'}">
+                        ${row.can_read ? '✓' : '✗'}
+                    </td>
+                    <td class="permission-cell ${row.can_write ? 'permission-enabled' : 'permission-disabled'}">
+                        ${row.can_write ? '✓' : '✗'}
+                    </td>
+                    <td class="permission-cell ${row.can_execute ? 'permission-enabled' : 'permission-disabled'}">
+                        ${row.can_execute ? '✓' : '✗'}
+                    </td>
+                    <td class="permission-cell ${row.can_delete ? 'permission-enabled' : 'permission-disabled'}">
+                        ${row.can_delete ? '✓' : '✗'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_URL}/admin/users`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    displayUsers(data.users);
+                }
+            } catch (error) {
+                console.error('Failed to load users:', error);
+            }
+        }
+
+        function displayUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td><strong>${u.username}</strong></td>
+                    <td>${u.email}</td>
+                    <td>
+                        <select class="form-select" style="width: auto; padding: 0.5rem;" onchange="updateUserRole(${u.id}, this.value)">
+                            <option value="user" ${u.role === 'user' ? 'selected' : ''}>User</option>
+                            <option value="security_analyst" ${u.role === 'security_analyst' ? 'selected' : ''}>Security Analyst</option>
+                            <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                        </select>
+                    </td>
+                    <td>${u.mfa_enabled ? '✅ Enabled' : '❌ Disabled'}</td>
+                    <td>${new Date(u.created_at).toLocaleDateString()}</td>
+                    <td>${u.last_login ? new Date(u.last_login).toLocaleDateString() : 'Never'}</td>
+                    <td>
+                        <button class="btn btn-ghost" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                            View Details
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateUserRole(userId, newRole) {
+            try {
+                const response = await fetch(`${API_URL}/admin/users/${userId}/role`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ role: newRole })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('User role updated successfully');
+                } else {
+                    alert('Failed to update role: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Failed to update role:', error);
+                alert('Failed to update role');
+            }
+        }
+
+        async function loadAuditLogs() {
+            try {
+                const response = await fetch(`${API_URL}/admin/audit-logs?limit=50`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    displayAuditLogs(data.logs);
+                }
+            } catch (error) {
+                console.error('Failed to load audit logs:', error);
+            }
+        }
+
+        function displayAuditLogs(logs) {
+            const tbody = document.getElementById('auditTableBody');
+            tbody.innerHTML = logs.map(log => `
+                <tr>
+                    <td>${new Date(log.timestamp).toLocaleString()}</td>
+                    <td>${log.username || 'System'}</td>
+                    <td><strong>${log.action}</strong></td>
+                    <td>${log.resource || '-'}</td>
+                    <td>${log.ip_address || '-'}</td>
+                    <td>${log.success ? '<span style="color: var(--neon-green);">✓ Success</span>' : '<span style="color: var(--neon-pink);">✗ Failed</span>'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.clear();
+            window.location.href = '/login.html';
+        });
+
+        // Initialize
+        loadACM();
+    </script>
+</body>
+
+</html>

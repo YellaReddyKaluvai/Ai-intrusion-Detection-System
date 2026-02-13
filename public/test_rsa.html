@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSA Diagnostic Tool</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #10b981;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .log-box {
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 5px;
+            height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            border: 1px solid #16213e;
+        }
+
+        .error {
+            color: #ff6b6b;
+        }
+
+        .success {
+            color: #51cf66;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>RSA Key Generation Diagnostic</h1>
+    <p>Click the button below to test the API connection and Key Generation.</p>
+
+    <button id="testBtn" class="btn">🚀 Test Generate Keys</button>
+    <button onclick="window.location.href='/encryption.html'" class="btn" style="background: #333;">Back to App</button>
+
+    <h3>Diagnostic Logs:</h3>
+    <div id="logs" class="log-box">Waiting for user action...</div>
+
+    <script>
+        const logBox = document.getElementById('logs');
+        const API_URL = '/api';
+
+        function log(msg, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? '#ff6b6b' : (type === 'success' ? '#51cf66' : '#fff');
+            logBox.innerHTML += `<div style="color:${color}">[${timestamp}] ${msg}</div>`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        document.getElementById('testBtn').addEventListener('click', async () => {
+            log('--------------------------------------------------');
+            log('Starting Test Sequence...');
+
+            // 1. Check Token
+            const token = localStorage.getItem('token');
+            if (!token) {
+                log('❌ FAIL: No Authentication Token found in localStorage.', 'error');
+                log('👉 Please go back to Login page and login again.');
+                return;
+            }
+            log(`✅ Token found (Length: ${token.length})`, 'success');
+
+            // 2. Test Connection
+            log('📡 Sending POST request to /api/crypto/rsa/generate-keys...');
+
+            try {
+                const startTime = performance.now();
+                const response = await fetch(`${API_URL}/crypto/rsa/generate-keys`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const endTime = performance.now();
+                log(`⏱️ Network Latency: ${(endTime - startTime).toFixed(2)}ms`);
+
+                log(`📡 Response Status: ${response.status} ${response.statusText}`);
+
+                if (!response.ok) {
+                    const text = await response.text();
+                    log(`❌ Server Error Body: ${text}`, 'error');
+                    return;
+                }
+
+                // 3. Parse JSON
+                log('📝 Parsing JSON response...');
+                const data = await response.json();
+
+                if (data.success) {
+                    log('✅ JSON Success: True', 'success');
+                    log(`🔑 Public Key received (Length: ${data.publicKey?.length})`);
+                    log(`🔑 Private Key received (Length: ${data.privateKey?.length})`);
+                    log('🎉 TEST PASSED! The backend is working perfectly.', 'success');
+                } else {
+                    log(`❌ API Error Message: ${data.message}`, 'error');
+                }
+
+            } catch (error) {
+                log(`❌ CRITICAL EXCEPTION: ${error.name}: ${error.message}`, 'error');
+                console.error(error);
+                if (error.message.includes('Failed to fetch')) {
+                    log('👉 This usually means the server is down or blocked by firewall/antivirus.', 'error');
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
